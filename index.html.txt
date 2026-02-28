@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Planet Hub</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0a0a0a;
+    color: white;
+    overflow-x: hidden;
+}
+
+canvas {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: -1;
+}
+
+header {
+    text-align: center;
+    padding: 20px;
+    font-size: 26px;
+    font-weight: bold;
+    background: #111;
+}
+
+.container {
+    padding: 20px;
+}
+
+.products {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 15px;
+}
+
+@media(min-width:600px){
+    .products {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+.card {
+    background: #1a1a1a;
+    padding: 15px;
+    border-radius: 10px;
+    box-shadow: 0 0 15px #00bfff44;
+}
+
+button {
+    width: 100%;
+    padding: 10px;
+    background: #00bfff;
+    border: none;
+    border-radius: 6px;
+    font-weight: bold;
+    margin-top: 10px;
+}
+
+input {
+    width: 100%;
+    padding: 8px;
+    margin: 5px 0;
+}
+
+#cart, #adminPanel {
+    display: none;
+    background: #111;
+    padding: 15px;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+</style>
+</head>
+<body>
+
+<canvas id="bg"></canvas>
+
+<header>🌍 PLANET HUB</header>
+
+<div class="container">
+
+<h2>Login</h2>
+<input id="username" placeholder="Username">
+<input id="password" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+
+<h2>Shop</h2>
+<div class="products" id="products"></div>
+
+<h2 onclick="toggleCart()">🛒 Cart</h2>
+<div id="cart"></div>
+
+<div id="adminPanel">
+<h2>👑 Admin Panel</h2>
+<p>Add New Script</p>
+<input id="newName" placeholder="Script Name">
+<input id="newPrice" placeholder="Price">
+<button onclick="addProduct()">Add Script</button>
+</div>
+
+</div>
+
+<script>
+let products = [
+    {name:"Speed Script", price:5},
+    {name:"FPS Boost", price:7}
+];
+
+let cart = [];
+
+function renderProducts(){
+    let container = document.getElementById("products");
+    container.innerHTML = "";
+    products.forEach((p,i)=>{
+        container.innerHTML += `
+        <div class="card">
+            <h3>${p.name}</h3>
+            <p>$${p.price}</p>
+            <button onclick="addToCart(${i})">Add to Cart</button>
+        </div>`;
+    });
+}
+
+function addToCart(i){
+    cart.push(products[i]);
+    alert("Added to cart!");
+}
+
+function toggleCart(){
+    let cartDiv = document.getElementById("cart");
+    cartDiv.style.display = cartDiv.style.display==="block"?"none":"block";
+    cartDiv.innerHTML = "<h3>Your Items:</h3>";
+    cart.forEach(item=>{
+        cartDiv.innerHTML += `<p>${item.name} - $${item.price}</p>`;
+    });
+    cartDiv.innerHTML += `<button onclick="checkout()">Checkout</button>`;
+}
+
+function checkout(){
+    alert("Payment Successful! Script delivered to your email (Simulation).");
+    cart = [];
+    toggleCart();
+}
+
+function login(){
+    let user = document.getElementById("username").value;
+    let pass = document.getElementById("password").value;
+
+    if(user==="admin" && pass==="admin123"){
+        alert("Admin logged in!");
+        document.getElementById("adminPanel").style.display="block";
+    } else {
+        alert("User logged in!");
+    }
+}
+
+function addProduct(){
+    let name = document.getElementById("newName").value;
+    let price = document.getElementById("newPrice").value;
+    products.push({name:name, price:price});
+    renderProducts();
+}
+
+renderProducts();
+
+
+// Animated Particles
+const canvas = document.getElementById("bg");
+const ctx = canvas.getContext("2d");
+
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+
+let particles = [];
+
+for(let i=0;i<100;i++){
+    particles.push({
+        x:Math.random()*canvas.width,
+        y:Math.random()*canvas.height,
+        r:Math.random()*2,
+        d:Math.random()*1
+    });
+}
+
+function draw(){
+    ctx.clearRect(0,0,canvas.width,canvas.height);
+    ctx.fillStyle="white";
+    particles.forEach(p=>{
+        ctx.beginPath();
+        ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+        ctx.fill();
+        p.y += p.d;
+        if(p.y>canvas.height){
+            p.y=0;
+            p.x=Math.random()*canvas.width;
+        }
+    });
+    requestAnimationFrame(draw);
+}
+draw();
+</script>
+
+</body>
+</html>
